@@ -2529,9 +2529,10 @@
         }
 
         /* Contact Form Handler dengan Custom Toast */
-        /* Dikirim ke email lewat FormSubmit (tanpa akun). Pesan pertama memicu email
-           aktivasi ke inbox; klik konfirmasinya sekali supaya pesan berikutnya masuk. */
-        const FORM_ENDPOINT = 'https://formsubmit.co/ajax/zidanwijayaaa7@gmail.com';
+        /* Dikirim ke email lewat Web3Forms. Access key ini bersifat publik dan
+           hanya berlaku untuk domain yang didaftarkan di web3forms.com. */
+        const FORM_ENDPOINT = 'https://api.web3forms.com/submit';
+        const WEB3FORMS_KEY = '190ad1ce-3b43-4e3d-bb01-e6f158ded0c5';
         const CONTACT_EMAIL = 'zidanwijayaaa7@gmail.com';
 
         async function handleContactSubmit(e) {
@@ -2545,9 +2546,17 @@
                 const res = await fetch(FORM_ENDPOINT, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                    body: JSON.stringify({ ...data, _subject: 'Pesan dari portofolio: ' + senderName })
+                    body: JSON.stringify({
+                        access_key: WEB3FORMS_KEY,
+                        subject: 'Pesan dari portofolio: ' + senderName,
+                        from_name: senderName,
+                        name: senderName,
+                        email: data.email,
+                        message: data.message
+                    })
                 });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const result = await res.json();
+                if (!res.ok || !result.success) throw new Error(result.message || 'HTTP ' + res.status);
                 showToast({
                     title: 'Pesan Terkirim! 🚀',
                     message: `Terima kasih <strong>${senderName}</strong>, pesan Anda sudah dikirim ke email Zidan Candra Wijaya.`,
